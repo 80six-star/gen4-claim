@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GEN-4 TURBO — Living Instrument Claim</title>
+  <style>
+    :root{--bg:#070A0F;--card:#0E1422;--muted:#A8B3CF;--text:#EAF0FF;--acc:#7CF7D4;--acc2:#7CA9FF;--warn:#FFCC66;--bad:#FF6B6B;--ok:#64F58D;--border:rgba(255,255,255,.08)}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(1200px 700px at 25% 10%, rgba(124,169,255,.18), transparent 55%),radial-gradient(900px 600px at 80% 30%, rgba(124,247,212,.14), transparent 55%),linear-gradient(180deg,#05070C,#070A0F 30%,#070A0F);color:var(--text)}
+    .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+    .hero{border:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-radius:22px;padding:22px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+    h1{margin:0 0 8px;font-size:26px} .sub{color:var(--muted);line-height:1.4}
+    .grid{margin-top:16px;display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+    @media (max-width:860px){.grid{grid-template-columns:1fr}}
+    .card{border:1px solid var(--border);background:rgba(14,20,34,.72);border-radius:18px;padding:16px}
+    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+    input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#0A1020;color:var(--text);outline:none;font-size:14px}
+    input:focus{border-color:rgba(124,247,212,.55);box-shadow:0 0 0 3px rgba(124,247,212,.12)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    button{padding:11px 14px;border-radius:12px;border:1px solid rgba(124,247,212,.35);background:linear-gradient(180deg,rgba(124,247,212,.22),rgba(124,247,212,.10));color:var(--text);cursor:pointer;font-weight:650}
+    button.secondary{border:1px solid rgba(124,169,255,.35);background:linear-gradient(180deg,rgba(124,169,255,.20),rgba(124,169,255,.08))}
+    .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:999px;padding:8px 10px;color:var(--muted);font-size:12px;background:rgba(10,16,32,.75)}
+    .status{margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--border)}
+    .status.ok{border-color:rgba(100,245,141,.25);background:rgba(100,245,141,.08)}
+    .status.bad{border-color:rgba(255,107,107,.25);background:rgba(255,107,107,.08)}
+    .status.warn{border-color:rgba(255,204,102,.25);background:rgba(255,204,102,.08)}
+    .small{font-size:12px;color:var(--muted);line-height:1.4}
+    pre{margin:12px 0 0;padding:14px;border-radius:16px;background:#060A14;border:1px solid var(--border);overflow:auto}
+    .divider{height:1px;background:var(--border);margin:14px 0}
+    .editions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    @media (max-width:700px){.editions{grid-template-columns:1fr}}
+    .edition{border:1px solid var(--border);border-radius:16px;padding:12px;background:rgba(6,10,20,.55)}
+    .edition h3{margin:0 0 6px;font-size:14px} .edition .meta{font-size:12px;color:var(--muted)}
+    .note{margin-top:10px;font-size:12px;color:var(--muted)} .code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>GEN-4 TURBO — Living Instrument Claim</h1>
+      <div class="sub">
+        Redeem your <span class="code">Claim Code</span> to unlock your heart’s matching <b>Living Instrument Preset</b> (sound + visuals).
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span class="pill">✅ 5 Editions • 1/1 each</span>
+        <span class="pill">🔐 Code-based unlock</span>
+        <span class="pill">🧬 Proof capsule friendly</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 style="margin:0 0 4px; font-size:18px;">Claim an Edition</h2>
+        <div class="small">Enter the edition fingerprint <span class="code">FP</span> and the <span class="code">Claim Code</span>.</div>
+
+        <label>Fingerprint (FP)</label>
+        <input id="fp" class="code" placeholder="e.g., 3f2a9c1d8b7e6a55" />
+
+        <label>Claim Code</label>
+        <input id="code" class="code" placeholder="e.g., A1B2C3D4E5F6" />
+
+        <div class="row" style="margin-top:12px">
+          <button onclick="claim()">Unlock Preset</button>
+          <button class="secondary" onclick="downloadPreset()">Download Preset (.json)</button>
+          <button class="secondary" onclick="resetAll()">Reset</button>
+        </div>
+
+        <div id="status" class="status warn" style="display:none"></div>
+        <pre id="presetPreview" style="display:none"></pre>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-size:18px;">Admin: Paste your 5 codes</h2>
+        <div class="small">Open this file and replace the placeholders in <span class="code">CLAIM_TABLE</span> with your real FP + Claim Codes from each edition’s LISTING.txt.</div>
+        <div class="divider"></div>
+        <div class="editions">
+          <div class="edition"><h3>Genesis Pulse</h3><div class="meta">Original • Seed</div></div>
+          <div class="edition"><h3>Quantum Flame</h3><div class="meta">Gold • Fire</div></div>
+          <div class="edition"><h3>Cosmic Wave</h3><div class="meta">Blue • Resonance</div></div>
+          <div class="edition"><h3>Ethereal Prism</h3><div class="meta">Purple • Dimensional</div></div>
+          <div class="edition"><h3>Zenith Resonance</h3><div class="meta">Green • Apex</div></div>
+        </div>
+        <div class="note">Once updated, host on GitHub Pages and paste the link into your Crypto.com NFT descriptions.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const CLAIM_TABLE = {
+  "FP_GENESIS_HERE":  { edition:"Genesis Pulse",    code:"CODE_GENESIS_HERE"  },
+  "FP_QUANTUM_HERE":  { edition:"Quantum Flame",    code:"CODE_QUANTUM_HERE"  },
+  "FP_COSMIC_HERE":   { edition:"Cosmic Wave",      code:"CODE_COSMIC_HERE"   },
+  "FP_ETHEREAL_HERE": { edition:"Ethereal Prism",   code:"CODE_ETHEREAL_HERE" },
+  "FP_ZENITH_HERE":   { edition:"Zenith Resonance", code:"CODE_ZENITH_HERE"   }
+};
+
+let unlocked = null;
+
+function normalize(s){ return (s||"").trim().toUpperCase(); }
+function show(kind, msg){
+  const el = document.getElementById("status");
+  el.style.display="block";
+  el.className = "status " + kind;
+  el.innerHTML = msg;
+}
+function claim(){
+  const fp = document.getElementById("fp").value.trim();
+  const code = normalize(document.getElementById("code").value);
+  const pv = document.getElementById("presetPreview");
+  pv.style.display="none"; unlocked=null;
+
+  if(!fp || !code){ show("bad","FP and Claim Code are required."); return; }
+  const item = CLAIM_TABLE[fp];
+  if(!item){ show("bad","Unknown FP. Admin: replace CLAIM_TABLE placeholders."); return; }
+  if(normalize(item.code) !== code){ show("bad","Code does not match FP."); return; }
+
+  unlocked = {
+    schema:"gen4-living-instrument-preset-v1",
+    edition:item.edition,
+    fingerprint:fp,
+    claim_code:code,
+    note:"This is the edition’s unlock payload. You can later wire it into a WebAudio/Visualizer app."
+  };
+
+  show("ok",`Unlocked <b>${item.edition}</b> ✅<br><span class="small">FP: <span class="code">${fp}</span></span>`);
+  pv.textContent = JSON.stringify(unlocked,null,2);
+  pv.style.display="block";
+}
+function downloadPreset(){
+  if(!unlocked){ show("warn","Unlock first, then download."); return; }
+  const blob = new Blob([JSON.stringify(unlocked,null,2)],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "gen4_"+unlocked.edition.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"_preset.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function resetAll(){
+  document.getElementById("fp").value="";
+  document.getElementById("code").value="";
+  document.getElementById("status").style.display="none";
+  document.getElementById("presetPreview").style.display="none";
+  unlocked=null;
+}
+</script>
+</body>
+</html>
